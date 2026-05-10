@@ -2,6 +2,7 @@
 
 @import 'tailwindcss';
 @import '@angular/material/prebuilt-themes/indigo-pink.css';
+@import 'ngx-toastr/toastr';
 
 html, body {
   margin: 0;
