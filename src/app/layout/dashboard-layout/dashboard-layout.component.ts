@@ -130,8 +130,8 @@ export class DashboardLayoutComponent {
 
   get userInitials() {
     if (!this.currentUser) return 'U';
-    const first = this.currentUser.firstName?.charAt(0) || '';
-    const last = this.currentUser.lastName?.charAt(0) || '';
+    const first = this.currentUser?.firstName?.charAt(0) || '';
+    const last = this.currentUser?.lastName?.charAt(0) || '';
     return (first + last).toUpperCase() || 'U';
   }
 

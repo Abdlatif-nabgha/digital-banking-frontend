@@ -47,10 +47,10 @@ export class AuthService {
           this.currentUser.set({ email: decoded.sub || decoded.email, firstName: 'User', lastName: '' });
           this.isAuthenticated.set(true);
         } else {
-          this.logout();
+          this.logout(true);
         }
       } catch {
-        this.logout();
+        this.logout(true);
       }
     }
   }
@@ -112,12 +112,13 @@ export class AuthService {
     );
   }
 
-  logout() {
+  logout(skipRedirect = false) {
     localStorage.removeItem('token');
-    localStorage.removeItem('user');
     this.currentUser.set(null);
     this.isAuthenticated.set(false);
-    this.router.navigate(['/auth/login']);
+    if (!skipRedirect) {
+      this.router.navigate(['/']);
+    }
   }
 
   getToken(): string | null {
