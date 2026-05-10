@@ -1,7 +1,8 @@
 import { Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-register',
@@ -13,10 +14,15 @@ export class Register {
   registerForm: FormGroup;
   isPasswordVisible = false;
   isLoading = false;
+  errorMessage = '';
 
   @Output() registerFormSubmitted = new EventEmitter<any>();
 
-  constructor(private fb: FormBuilder) {
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.registerForm = this.fb.group({
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
@@ -40,12 +46,24 @@ export class Register {
     }
 
     this.isLoading = true;
+    this.errorMessage = '';
     
-    // Simulate loading for demonstration
-    setTimeout(() => {
-      this.registerFormSubmitted.emit(this.registerForm.value);
-      this.isLoading = false;
-      this.registerForm.reset();
-    }, 1500);
+    this.authService.register(this.registerForm.value).subscribe({
+      next: (response) => {
+        this.isLoading = false;
+        if (response.success) {
+          this.registerFormSubmitted.emit(response.data);
+          this.registerForm.reset();
+          this.router.navigate(['/auth/login']);
+        } else {
+          this.errorMessage = response.message || 'Registration failed';
+        }
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message || 'An error occurred during registration';
+        console.error('Registration error', err);
+      }
+    });
   }
 }
