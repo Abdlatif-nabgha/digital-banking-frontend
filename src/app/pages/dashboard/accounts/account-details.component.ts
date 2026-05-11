@@ -29,8 +29,8 @@ import { LucideAngularModule } from 'lucide-angular';
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
         <!-- Main Card -->
-        <div class="lg:col-span-1 relative bg-gradient-to-br rounded-3xl p-8 shadow-xl overflow-hidden text-white"
-             [ngClass]="account()?.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
+        <div class="lg:col-span-1 relative bg-gradient-to-br rounded-3xl p-8 shadow-xl overflow-hidden text-white transition-all"
+             [ngClass]="account()?.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-purple-600 to-indigo-900'">
           
           <div class="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 rounded-full bg-white opacity-10 blur-2xl"></div>
           
@@ -133,12 +133,12 @@ import { LucideAngularModule } from 'lucide-angular';
           </div>
         </div>
 
-        <div *ngIf="!isLoadingHistory() && (!history() || history()?.operationDTOS?.length === 0)" class="p-12 text-center">
+        <div *ngIf="!isLoadingHistory() && (!history() || history()?.operations?.length === 0)" class="p-12 text-center">
           <lucide-icon name="file-text" class="h-12 w-12 mx-auto text-gray-300 mb-3"></lucide-icon>
           <p class="text-gray-500">No transactions found for this account.</p>
         </div>
 
-        <div class="overflow-x-auto" *ngIf="!isLoadingHistory() && history()?.operationDTOS?.length">
+        <div class="overflow-x-auto" *ngIf="!isLoadingHistory() && history()?.operations?.length">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>
@@ -149,7 +149,7 @@ import { LucideAngularModule } from 'lucide-angular';
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100">
-              <tr *ngFor="let op of history()?.operationDTOS" class="hover:bg-gray-50 transition-colors group">
+              <tr *ngFor="let op of history()?.operations" class="hover:bg-gray-50 transition-colors group">
                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                   <div class="flex flex-col">
                     <span class="font-medium text-gray-900">{{ op.operationDate | date:'mediumDate' }}</span>

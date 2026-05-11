@@ -12,7 +12,7 @@ export interface AccountHistoryDTO {
   currentPage: number;
   totalPages: number;
   pageSize: number;
-  operationDTOS: OperationResponseDTO[];
+  operations: OperationResponseDTO[];
 }
 
 export interface CreditRequestDTO {

@@ -42,10 +42,6 @@ import { LucideAngularModule } from 'lucide-angular';
                 <span class="text-gray-500">2FA Status</span>
                 <span class="font-medium text-gray-900">Disabled</span>
               </div>
-              <div class="flex justify-between items-center text-sm border-b border-gray-50 pb-3">
-                <span class="text-gray-500">Password</span>
-                <span class="font-medium text-gray-900">••••••••</span>
-              </div>
               <div class="flex justify-between items-center text-sm">
                 <span class="text-gray-500">Email Verification</span>
                 <span class="font-medium text-green-600 flex items-center">
@@ -91,8 +87,8 @@ import { LucideAngularModule } from 'lucide-angular';
                     <lucide-icon name="piggy-bank" class="h-5 w-5 text-blue-600"></lucide-icon>
                   </div>
                   <div>
-                    <h5 class="font-medium text-gray-900">Saving Accounts</h5>
-                    <p class="text-sm text-gray-500">{{ getSavingAccountsCount() }} active</p>
+                    <h5 class="font-bold text-gray-900">Saving Accounts ({{ getSavingAccountsCount() }})</h5>
+                    <p class="text-sm text-gray-500">Total combined balance</p>
                   </div>
                 </div>
                 <span class="font-bold text-gray-900">{{ getSavingAccountsBalance() | currency }}</span>
@@ -104,8 +100,8 @@ import { LucideAngularModule } from 'lucide-angular';
                     <lucide-icon name="landmark" class="h-5 w-5 text-slate-700"></lucide-icon>
                   </div>
                   <div>
-                    <h5 class="font-medium text-gray-900">Current Accounts</h5>
-                    <p class="text-sm text-gray-500">{{ getCurrentAccountsCount() }} active</p>
+                    <h5 class="font-bold text-gray-900">Current Accounts ({{ getCurrentAccountsCount() }})</h5>
+                    <p class="text-sm text-gray-500">Total combined balance</p>
                   </div>
                 </div>
                 <span class="font-bold text-gray-900">{{ getCurrentAccountsBalance() | currency }}</span>

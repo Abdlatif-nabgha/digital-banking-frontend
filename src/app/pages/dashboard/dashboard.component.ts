@@ -90,7 +90,7 @@ import { ToastrService } from 'ngx-toastr';
           
           <a *ngFor="let account of accounts()" [routerLink]="['/dashboard/accounts', account.id]"
                class="relative bg-gradient-to-br rounded-3xl p-6 shadow-lg overflow-hidden text-white transition-all hover:-translate-y-1 hover:shadow-xl cursor-pointer"
-               [ngClass]="account.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
+               [ngClass]="account.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-purple-600 to-indigo-900'">
             
             <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10 blur-xl"></div>
             <div class="absolute bottom-0 right-10 -mb-10 w-24 h-24 rounded-full bg-white opacity-10 blur-lg"></div>

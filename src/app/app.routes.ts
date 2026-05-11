@@ -19,6 +19,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/dashboard-layout/dashboard-layout.component').then(m => m.DashboardLayoutComponent),
     children: [
       { path: '', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'accounts', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
       { path: 'accounts/:id', loadComponent: () => import('./pages/dashboard/accounts/account-details.component').then(m => m.AccountDetailsComponent) },
       { path: 'profile', loadComponent: () => import('./pages/dashboard/profile/profile.component').then(m => m.ProfileComponent) }
     ]
