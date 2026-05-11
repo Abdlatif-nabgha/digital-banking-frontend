@@ -38,13 +38,27 @@ export class AuthService {
     }
   }
 
+  private extractNameFromEmail(email: string): { firstName: string, lastName: string } {
+    if (!email) return { firstName: 'User', lastName: '' };
+    const parts = email.split('@')[0].split(/[.\-_]/);
+    const firstName = parts[0] ? parts[0].charAt(0).toUpperCase() + parts[0].slice(1) : 'User';
+    const lastName = parts.length > 1 ? parts[1].charAt(0).toUpperCase() + parts[1].slice(1) : '';
+    return { firstName, lastName };
+  }
+
   private checkToken() {
     const token = localStorage.getItem('token');
     if (token) {
       try {
         const decoded = this.parseJwt(token);
         if (decoded && decoded.exp * 1000 > Date.now()) {
-          this.currentUser.set({ email: decoded.sub || decoded.email, firstName: 'User', lastName: '' });
+          const email = decoded.sub || decoded.email || '';
+          const names = this.extractNameFromEmail(email);
+          this.currentUser.set({ 
+            email: email, 
+            firstName: decoded.firstName || decoded.name || names.firstName, 
+            lastName: decoded.lastName || names.lastName 
+          });
           this.isAuthenticated.set(true);
         } else {
           this.logout(true);
@@ -63,7 +77,14 @@ export class AuthService {
           localStorage.setItem('token', response.data.accessToken);
           
           const decoded = this.parseJwt(response.data.accessToken);
-          const userDetails = { email: decoded?.sub || credentials.email, firstName: 'User', lastName: '' };
+          const email = decoded?.sub || decoded?.email || credentials.email;
+          const names = this.extractNameFromEmail(email);
+          
+          const userDetails = { 
+            email: email, 
+            firstName: decoded?.firstName || decoded?.name || names.firstName, 
+            lastName: decoded?.lastName || names.lastName 
+          };
           
           this.currentUser.set(userDetails);
           this.isAuthenticated.set(true);
