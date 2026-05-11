@@ -104,8 +104,13 @@ import { ToastrService } from 'ngx-toastr';
                   {{ account.balance | currency:account.currency:'symbol':'1.2-2' }}
                 </h3>
               </div>
-              <div class="bg-white/20 p-2 rounded-xl backdrop-blur-md border border-white/10">
-                <lucide-icon [name]="account.type === 'SAVING' ? 'piggy-bank' : 'credit-card'" class="h-6 w-6 text-white"></lucide-icon>
+              <div class="flex space-x-2">
+                <button (click)="copyId($event, account.id)" class="bg-white/10 hover:bg-white/20 transition-colors p-2 rounded-xl backdrop-blur-md border border-white/10" title="Copy Account ID">
+                  <lucide-icon name="copy" class="h-5 w-5 text-white"></lucide-icon>
+                </button>
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-md border border-white/10">
+                  <lucide-icon [name]="account.type === 'SAVING' ? 'piggy-bank' : 'credit-card'" class="h-5 w-5 text-white"></lucide-icon>
+                </div>
               </div>
             </div>
 
@@ -119,7 +124,7 @@ import { ToastrService } from 'ngx-toastr';
               </div>
               <div class="flex flex-col text-right">
                 <span class="text-[10px] uppercase opacity-70 font-semibold tracking-wider">ID</span>
-                <span class="font-mono mt-0.5">{{ account.id | slice:0:8 }}</span>
+                <span class="font-mono mt-0.5 text-xs bg-black/10 px-1.5 py-0.5 rounded">{{ account.id | slice:0:13 }}...</span>
               </div>
             </div>
           </a>
@@ -248,6 +253,16 @@ export class DashboardComponent implements OnInit {
         this.toastr.error(err.error?.message || 'Failed to create account');
         this.isCreating.set(false);
       }
+    });
+  }
+
+  copyId(event: Event, id: string) {
+    event.stopPropagation();
+    event.preventDefault();
+    navigator.clipboard.writeText(id).then(() => {
+      this.toastr.success('Account ID copied successfully');
+    }).catch(() => {
+      this.toastr.error('Failed to copy ID');
     });
   }
 }
