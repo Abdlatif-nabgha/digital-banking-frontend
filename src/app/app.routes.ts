@@ -18,8 +18,8 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/dashboard-layout/dashboard-layout.component').then(m => m.DashboardLayoutComponent),
     children: [
-      { path: '', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) }
-      // Add accounts and profile components here
+      { path: '', loadComponent: () => import('./pages/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'accounts/:id', loadComponent: () => import('./pages/dashboard/accounts/account-details.component').then(m => m.AccountDetailsComponent) }
     ]
   },
   { path: '**', redirectTo: 'dashboard' }

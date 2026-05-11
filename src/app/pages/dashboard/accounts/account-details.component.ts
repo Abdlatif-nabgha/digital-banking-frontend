@@ -1,0 +1,276 @@
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AccountService } from '../../../core/services/account.service';
+import { OperationService } from '../../../core/services/operation.service';
+import { Account } from '../../../core/models/account.model';
+import { AccountHistoryDTO, OperationResponseDTO } from '../../../core/models/operation.model';
+import { ToastrService } from 'ngx-toastr';
+import { LucideAngularModule } from 'lucide-angular';
+
+@Component({
+  selector: 'app-account-details',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
+  template: `
+    <div class="space-y-6" *ngIf="account()">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-bold text-gray-900">Account Details</h2>
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium" 
+              [ngClass]="account()?.status === 'ACTIVATED' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'">
+          {{ account()?.status }}
+        </span>
+      </div>
+
+      <!-- Account Card & Operations Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Main Card -->
+        <div class="lg:col-span-1 relative bg-gradient-to-br rounded-3xl p-8 shadow-xl overflow-hidden text-white"
+             [ngClass]="account()?.type === 'SavingAccount' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
+          
+          <div class="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 rounded-full bg-white opacity-10 blur-2xl"></div>
+          
+          <div class="relative z-10">
+            <p class="text-white/80 text-sm font-medium tracking-wider uppercase mb-2">
+              {{ account()?.type === 'SavingAccount' ? 'Saving Account' : 'Current Account' }}
+            </p>
+            <h3 class="text-4xl font-extrabold tracking-tight mb-8">
+              {{ account()?.balance | currency:account()?.currency:'symbol':'1.2-2' }}
+            </h3>
+            
+            <div class="space-y-4">
+              <div class="flex justify-between items-center text-sm border-b border-white/20 pb-2">
+                <span class="text-white/70">Account ID</span>
+                <span class="font-mono">{{ account()?.id | slice:0:8 }}...</span>
+              </div>
+              <div class="flex justify-between items-center text-sm border-b border-white/20 pb-2">
+                <span class="text-white/70">Opened</span>
+                <span>{{ account()?.createdAt | date:'mediumDate' }}</span>
+              </div>
+              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'SavingAccount'">
+                <span class="text-white/70">Interest Rate</span>
+                <span>{{ account()?.interestRate }}%</span>
+              </div>
+              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'CurrentAccount'">
+                <span class="text-white/70">Overdraft Limit</span>
+                <span>{{ account()?.overDraft | currency:account()?.currency }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operations Forms -->
+        <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-gray-100 p-6">
+          <div class="flex space-x-4 mb-6 border-b border-gray-100 pb-4">
+            <button (click)="activeTab = 'CREDIT'" [class.text-indigo-600]="activeTab === 'CREDIT'" [class.border-indigo-600]="activeTab === 'CREDIT'" class="pb-4 border-b-2 font-medium text-sm transition-colors border-transparent hover:text-indigo-600 text-gray-500">Credit</button>
+            <button (click)="activeTab = 'DEBIT'" [class.text-indigo-600]="activeTab === 'DEBIT'" [class.border-indigo-600]="activeTab === 'DEBIT'" class="pb-4 border-b-2 font-medium text-sm transition-colors border-transparent hover:text-indigo-600 text-gray-500">Debit</button>
+            <button (click)="activeTab = 'TRANSFER'" [class.text-indigo-600]="activeTab === 'TRANSFER'" [class.border-indigo-600]="activeTab === 'TRANSFER'" class="pb-4 border-b-2 font-medium text-sm transition-colors border-transparent hover:text-indigo-600 text-gray-500">Transfer</button>
+          </div>
+
+          <form [formGroup]="operationForm" (ngSubmit)="handleOperation()" class="space-y-4 max-w-md">
+            
+            <div *ngIf="activeTab === 'TRANSFER'">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Destination Account ID</label>
+              <input type="text" formControlName="destinationId" class="w-full rounded-lg border-gray-300 border p-2.5 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="UUID">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Amount</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <span class="text-gray-500 sm:text-sm">$</span>
+                </div>
+                <input type="number" formControlName="amount" class="w-full rounded-lg border-gray-300 border p-2.5 pl-8 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="0.00">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <input type="text" formControlName="description" class="w-full rounded-lg border-gray-300 border p-2.5 outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Operation description">
+            </div>
+
+            <button type="submit" [disabled]="operationForm.invalid || isOperating()"
+                    class="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50">
+              <lucide-icon *ngIf="isOperating()" name="loader-2" class="animate-spin h-4 w-4 mr-2"></lucide-icon>
+              Execute {{ activeTab }}
+            </button>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden mt-8">
+        <div class="px-6 py-5 border-b border-gray-100">
+          <h3 class="text-lg leading-6 font-medium text-gray-900">Transaction History</h3>
+        </div>
+        
+        <div *ngIf="isLoadingHistory()" class="p-6">
+          <div class="animate-pulse space-y-4">
+            <div class="h-10 bg-gray-100 rounded w-full" *ngFor="let i of [1,2,3,4,5]"></div>
+          </div>
+        </div>
+
+        <div *ngIf="!isLoadingHistory() && (!history() || history()?.operationDTOS?.length === 0)" class="p-12 text-center">
+          <lucide-icon name="file-text" class="h-12 w-12 mx-auto text-gray-300 mb-3"></lucide-icon>
+          <p class="text-gray-500">No transactions found for this account.</p>
+        </div>
+
+        <div class="overflow-x-auto" *ngIf="!isLoadingHistory() && history()?.operationDTOS?.length">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let op of history()?.operationDTOS" class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ op.operationDate | date:'medium' }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                        [ngClass]="{
+                          'bg-green-100 text-green-800': op.type === 'CREDIT',
+                          'bg-red-100 text-red-800': op.type === 'DEBIT',
+                          'bg-blue-100 text-blue-800': op.type === 'TRANSFER'
+                        }">
+                    {{ op.type }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  {{ op.description }}
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-right"
+                    [ngClass]="op.type === 'CREDIT' ? 'text-green-600' : 'text-red-600'">
+                  {{ op.type === 'CREDIT' ? '+' : '-' }}{{ op.amount | currency }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          
+          <!-- Pagination -->
+          <div class="bg-white px-4 py-3 border-t border-gray-200 flex items-center justify-between sm:px-6">
+            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+              <div>
+                <p class="text-sm text-gray-700">
+                  Showing page <span class="font-medium">{{ (history()?.currentPage || 0) + 1 }}</span> of
+                  <span class="font-medium">{{ history()?.totalPages || 1 }}</span>
+                </p>
+              </div>
+              <div>
+                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                  <button [disabled]="(history()?.currentPage || 0) === 0" (click)="loadHistory((history()?.currentPage || 0) - 1)" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
+                    Previous
+                  </button>
+                  <button [disabled]="(history()?.currentPage || 0) >= ((history()?.totalPages || 1) - 1)" (click)="loadHistory((history()?.currentPage || 0) + 1)" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50">
+                    Next
+                  </button>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  `
+})
+export class AccountDetailsComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private accountService = inject(AccountService);
+  private operationService = inject(OperationService);
+  private fb = inject(FormBuilder);
+  private toastr = inject(ToastrService);
+
+  accountId: string = '';
+  account = signal<Account | null>(null);
+  history = signal<AccountHistoryDTO | null>(null);
+  
+  isLoadingHistory = signal(false);
+  isOperating = signal(false);
+
+  activeTab: 'CREDIT' | 'DEBIT' | 'TRANSFER' = 'CREDIT';
+
+  operationForm = this.fb.group({
+    amount: ['', [Validators.required, Validators.min(1)]],
+    description: ['', Validators.required],
+    destinationId: ['']
+  });
+
+  ngOnInit() {
+    this.route.paramMap.subscribe(params => {
+      this.accountId = params.get('id') || '';
+      if (this.accountId) {
+        this.loadAccountDetails();
+        this.loadHistory(0);
+      }
+    });
+  }
+
+  loadAccountDetails() {
+    // We get all accounts and find the one. If it's not loaded, load them.
+    if (this.accountService.accounts().length === 0) {
+      this.accountService.loadAccounts().subscribe((res: any) => {
+        const found = res.data.find((a: Account) => a.id === this.accountId);
+        if (found) this.account.set(found);
+      });
+    } else {
+      const found = this.accountService.accounts().find((a: Account) => a.id === this.accountId);
+      if (found) this.account.set(found);
+    }
+  }
+
+  loadHistory(page: number) {
+    this.isLoadingHistory.set(true);
+    this.operationService.getAccountHistory(this.accountId, page, 5).subscribe({
+      next: (res) => {
+        this.history.set(res.data);
+        this.isLoadingHistory.set(false);
+      },
+      error: () => {
+        this.toastr.error('Failed to load transaction history');
+        this.isLoadingHistory.set(false);
+      }
+    });
+  }
+
+  handleOperation() {
+    if (this.operationForm.invalid) return;
+    this.isOperating.set(true);
+
+    const val = this.operationForm.value;
+    let obs$;
+
+    if (this.activeTab === 'CREDIT') {
+      obs$ = this.operationService.credit({ accountId: this.accountId, amount: val.amount as any, description: val.description as string });
+    } else if (this.activeTab === 'DEBIT') {
+      obs$ = this.operationService.debit({ accountId: this.accountId, amount: val.amount as any, description: val.description as string });
+    } else {
+      obs$ = this.operationService.transfer({ sourceId: this.accountId, destinationId: val.destinationId as string, amount: val.amount as any, description: val.description as string });
+    }
+
+    obs$.subscribe({
+      next: () => {
+        this.toastr.success(`${this.activeTab} successful!`);
+        this.operationForm.reset();
+        this.isOperating.set(false);
+        this.loadHistory(0);
+        // Refresh account balance
+        this.accountService.loadAccounts().subscribe(() => this.loadAccountDetails());
+      },
+      error: (err: any) => {
+        this.toastr.error(err.error?.message || `Failed to perform ${this.activeTab}`);
+        this.isOperating.set(false);
+      }
+    });
+  }
+}
