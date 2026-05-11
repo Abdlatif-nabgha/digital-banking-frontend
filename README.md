@@ -17,33 +17,37 @@ Here is a visual tour of the application. *(Add your image links below)*
 
 ### Welcome Page
 *(The landing page showcasing the brand and inviting users to login or register)*
-![Welcome Page](placeholder-welcome-page.png)
+![Welcome Page](public/home.png)
 
 ### Authentication
 *(Clean, centered forms for user access)*
 **Login Page**
-![Login Page](placeholder-login-page.png)
+![Login Page](public/login.png)
 
 **Register Page**
-![Register Page](placeholder-register-page.png)
+![Register Page](public/register.png)
 
 ### Dashboard Overview
 *(The main portal showing aggregate balances and beautiful gradient account cards)*
-![Dashboard Page](placeholder-dashboard-page.png)
+![Dashboard Page](public/dashboard.png)
 
-### Account Details & Operations
-*(Detailed view of a specific account, transaction history, and the transaction action panel)*
-![Account Page](placeholder-account-page.png)
+### Accounts
+*(list of all accounts)*
+![Account Page](public/accounts.png)
+
+### Operations
+*(list of all operations for a specific account)*
+![Operation Page](public/operations.png)
 
 ### User Profile
 *(A summary of the user's banking profile and overall statistics)*
-![Profile Page](placeholder-profile-page.png)
+![Profile Page](public/profile.png)
 
 ---
 
 ## 🛠️ Technology Stack
 
-- **Framework:** [Angular 19](https://angular.dev/) (Standalone Components, Signals)
+- **Framework:** [Angular 21](https://angular.dev/) (Standalone Components, Signals)
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/)
 - **Icons:** [Lucide Angular](https://lucide.dev/guide/packages/lucide-angular)
 - **Notifications:** [ngx-toastr](https://www.npmjs.com/package/ngx-toastr)
