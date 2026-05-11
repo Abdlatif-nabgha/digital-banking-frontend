@@ -30,13 +30,13 @@ import { LucideAngularModule } from 'lucide-angular';
         
         <!-- Main Card -->
         <div class="lg:col-span-1 relative bg-gradient-to-br rounded-3xl p-8 shadow-xl overflow-hidden text-white"
-             [ngClass]="account()?.type === 'SavingAccount' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
+             [ngClass]="account()?.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
           
           <div class="absolute top-0 right-0 -mr-8 -mt-8 w-40 h-40 rounded-full bg-white opacity-10 blur-2xl"></div>
           
           <div class="relative z-10">
             <p class="text-white/80 text-sm font-medium tracking-wider uppercase mb-2">
-              {{ account()?.type === 'SavingAccount' ? 'Saving Account' : 'Current Account' }}
+              {{ account()?.type === 'SAVING' ? 'Saving Account' : 'Current Account' }}
             </p>
             <h3 class="text-4xl font-extrabold tracking-tight mb-8">
               {{ account()?.balance | currency:account()?.currency:'symbol':'1.2-2' }}
@@ -45,17 +45,22 @@ import { LucideAngularModule } from 'lucide-angular';
             <div class="space-y-4">
               <div class="flex justify-between items-center text-sm border-b border-white/20 pb-2">
                 <span class="text-white/70">Account ID</span>
-                <span class="font-mono">{{ account()?.id | slice:0:8 }}...</span>
+                <div class="flex items-center space-x-2">
+                  <span class="font-mono text-xs bg-black/20 px-2 py-1 rounded">{{ account()?.id | slice:0:12 }}...</span>
+                  <button (click)="copyAccountId()" class="p-1.5 hover:bg-white/20 rounded-md transition-colors" title="Copy Full ID">
+                    <lucide-icon name="copy" class="h-4 w-4"></lucide-icon>
+                  </button>
+                </div>
               </div>
               <div class="flex justify-between items-center text-sm border-b border-white/20 pb-2">
                 <span class="text-white/70">Opened</span>
                 <span>{{ account()?.createdAt | date:'mediumDate' }}</span>
               </div>
-              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'SavingAccount'">
+              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'SAVING'">
                 <span class="text-white/70">Interest Rate</span>
                 <span>{{ account()?.interestRate }}%</span>
               </div>
-              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'CurrentAccount'">
+              <div class="flex justify-between items-center text-sm" *ngIf="account()?.type === 'CURRENT'">
                 <span class="text-white/70">Overdraft Limit</span>
                 <span>{{ account()?.overDraft | currency:account()?.currency }}</span>
               </div>
@@ -240,6 +245,15 @@ export class AccountDetailsComponent implements OnInit {
         this.toastr.error('Failed to load transaction history');
         this.isLoadingHistory.set(false);
       }
+    });
+  }
+
+  copyAccountId() {
+    if (!this.accountId) return;
+    navigator.clipboard.writeText(this.accountId).then(() => {
+      this.toastr.success('Account ID copied to clipboard');
+    }).catch(() => {
+      this.toastr.error('Failed to copy ID');
     });
   }
 

@@ -1,10 +1,10 @@
 export interface Account {
   id: string;
+  type: 'SAVING' | 'CURRENT';
   balance: number;
-  createdAt: string;
   status: string;
   currency: string;
-  type: 'SavingAccount' | 'CurrentAccount';
+  createdAt: string;
   interestRate?: number; // For saving
   overDraft?: number; // For current
 }

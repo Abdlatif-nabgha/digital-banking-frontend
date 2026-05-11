@@ -90,7 +90,7 @@ import { ToastrService } from 'ngx-toastr';
           
           <a *ngFor="let account of accounts()" [routerLink]="['/dashboard/accounts', account.id]"
                class="relative bg-gradient-to-br rounded-3xl p-6 shadow-lg overflow-hidden text-white transition-all hover:-translate-y-1 hover:shadow-xl cursor-pointer"
-               [ngClass]="account.type === 'SavingAccount' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
+               [ngClass]="account.type === 'SAVING' ? 'from-blue-600 to-indigo-800' : 'from-slate-800 to-slate-900'">
             
             <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-white opacity-10 blur-xl"></div>
             <div class="absolute bottom-0 right-10 -mb-10 w-24 h-24 rounded-full bg-white opacity-10 blur-lg"></div>
@@ -98,14 +98,14 @@ import { ToastrService } from 'ngx-toastr';
             <div class="relative flex justify-between items-start z-10">
               <div>
                 <p class="text-white/80 text-xs font-semibold tracking-wider uppercase mb-1">
-                  {{ account.type === 'SavingAccount' ? 'Saving Account' : 'Current Account' }}
+                  {{ account.type === 'SAVING' ? 'Saving Account' : 'Current Account' }}
                 </p>
                 <h3 class="text-3xl font-extrabold tracking-tight mb-6">
                   {{ account.balance | currency:account.currency:'symbol':'1.2-2' }}
                 </h3>
               </div>
               <div class="bg-white/20 p-2 rounded-xl backdrop-blur-md border border-white/10">
-                <lucide-icon [name]="account.type === 'SavingAccount' ? 'piggy-bank' : 'credit-card'" class="h-6 w-6 text-white"></lucide-icon>
+                <lucide-icon [name]="account.type === 'SAVING' ? 'piggy-bank' : 'credit-card'" class="h-6 w-6 text-white"></lucide-icon>
               </div>
             </div>
 
